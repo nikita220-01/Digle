@@ -12,7 +12,7 @@ body {
     height: 100vh;
 }
 
-/* === СВЕТЛАЯ ТЕМА (ПОЛНАЯ) === */
+/* === СВЕТЛАЯ ТЕМА === */
 body.light-theme {
     background: #f0f2f5;
     color: #1a1a1a;
@@ -20,7 +20,6 @@ body.light-theme {
 
 body.light-theme .app-header {
     background: #ffffff;
-    color: #1a1a1a;
     border-bottom-color: #e0e0e0;
 }
 
@@ -308,6 +307,21 @@ body.light-theme .btn-danger-outline:hover {
     font-size: 24px;
     cursor: pointer;
     padding: 8px;
+    transition: transform 0.3s;
+}
+
+#burgerBtn:hover {
+    transform: rotate(90deg);
+}
+
+.header-profile-click {
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+}
+
+.header-profile-click:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 15px rgba(92, 107, 192, 0.5);
 }
 
 #userIconBtn {
@@ -336,8 +350,8 @@ body.light-theme .btn-danger-outline:hover {
 .left-panel {
     position: fixed;
     top: 60px;
-    left: -300px;
-    width: 300px;
+    left: -320px;
+    width: 320px;
     height: calc(100vh - 60px);
     background: #1a1a1a;
     border-right: 1px solid #333;
@@ -391,6 +405,7 @@ body.light-theme .btn-danger-outline:hover {
     background: #5c6bc0;
 }
 
+/* === ПОИСК === */
 #searchInput {
     width: calc(100% - 30px);
     padding: 12px 15px;
@@ -453,52 +468,153 @@ body.light-theme .btn-danger-outline:hover {
     color: #888;
 }
 
-#usersBar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    padding: 15px;
+/* === СПИСОК КОНТАКТОВ === */
+#contactsList {
+    padding: 10px 0;
 }
 
-.user-avatar-small {
-    width: 50px;
+.contacts-section-title {
+    padding: 10px 20px 6px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #666;
+    font-weight: 600;
+}
+
+.contact-item {
+    display: flex;
+    align-items: center;
+    padding: 10px 20px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+    gap: 12px;
+    animation: fadeIn 0.3s ease-out;
+}
+
+.contact-item:hover {
+    background: #2a2a2a;
+    transform: translateX(5px);
+}
+
+body.light-theme .contact-item:hover {
+    background: #f0f2f5;
+}
+
+.contact-item.active {
+    background: #5c6bc0;
+}
+
+.contact-item.active .contact-name,
+.contact-item.active .contact-id {
+    color: #fff;
+}
+
+.contact-avatar-wrapper {
+    position: relative;
+    flex-shrink: 0;
+    width: 50px;   /* было 46px, увеличили для badge */
     height: 50px;
+}
+
+.contact-avatar {
+    width: 46px;
+    height: 46px;
     border-radius: 50%;
     background: #5c6bc0;
     display: flex;
     align-items: center;
     justify-content: center;
-    cursor: pointer;
-    position: relative;
-    overflow: hidden;
-    transition: transform 0.2s;
     font-size: 18px;
     font-weight: bold;
+    overflow: hidden;
 }
 
-.user-avatar-small:hover {
-    transform: scale(1.1);
+.contact-verified-badge {
+    position: absolute;
+    bottom: 0;      /* было -2px */
+    right: 0;       /* было -2px */
+    width: 18px;
+    height: 18px;
+    background: #5c6bc0;
+    border: 2px solid #1a1a1a;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 10px;
+    font-weight: bold;
+    z-index: 2;
 }
-
-.user-avatar-small.active {
-    border: 2px solid #5c6bc0;
-}
-
-.user-avatar-small img {
+.contact-avatar img {
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
-.online-dot {
+.contact-verified-badge {
     position: absolute;
-    bottom: 2px;
-    right: 2px;
+    bottom: -2px;
+    right: -2px;
+    width: 18px;
+    height: 18px;
+    background: #5c6bc0;
+    border: 2px solid #1a1a1a;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 10px;
+    font-weight: bold;
+    z-index: 2;
+}
+
+body.light-theme .contact-verified-badge {
+    border-color: #fff;
+}
+
+.contact-verified-badge::after {
+    content: "✓";
+}
+
+.contact-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.contact-name {
+    font-weight: 500;
+    font-size: 15px;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+body.light-theme .contact-name {
+    color: #1a1a1a;
+}
+
+.contact-id {
+    font-size: 12px;
+    color: #888;
+    margin-top: 2px;
+}
+
+.contact-online {
     width: 10px;
     height: 10px;
     background: #4caf50;
     border-radius: 50%;
     border: 2px solid #1a1a1a;
+    flex-shrink: 0;
+    animation: pulse 2s infinite;
+}
+
+body.light-theme .contact-online {
+    border-color: #fff;
 }
 
 /* === ОБЛАСТЬ ЧАТА === */
@@ -509,8 +625,6 @@ body.light-theme .btn-danger-outline:hover {
     flex-direction: column;
     background: #0a0a0a;
     width: 100%;
-    border: none;
-    outline: none;
 }
 
 #chatHeader {
@@ -519,6 +633,33 @@ body.light-theme .btn-danger-outline:hover {
     border-bottom: 1px solid #333;
     font-size: 18px;
     font-weight: 500;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+#chatHeader .header-actions {
+    display: flex;
+    gap: 10px;
+}
+
+#chatHeader .header-actions button {
+    background: none;
+    border: none;
+    color: #888;
+    font-size: 18px;
+    cursor: pointer;
+    padding: 5px;
+    transition: color 0.2s, transform 0.2s;
+}
+
+#chatHeader .header-actions button:hover {
+    color: #fff;
+    transform: scale(1.2);
+}
+
+body.light-theme #chatHeader .header-actions button:hover {
+    color: #1a1a1a;
 }
 
 #chatMessages {
@@ -556,12 +697,56 @@ body.light-theme .btn-danger-outline:hover {
     align-self: flex-end;
     background: #5c6bc0;
     border-bottom-right-radius: 5px;
+    animation: slideInRight 0.3s ease-out;
 }
 
 .message.other {
     align-self: flex-start;
     background: #2a2a2a;
     border-bottom-left-radius: 5px;
+    animation: slideInLeft 0.3s ease-out;
+}
+
+@keyframes slideInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.1);
+    }
 }
 
 .message-image {
@@ -578,7 +763,6 @@ body.light-theme .btn-danger-outline:hover {
     transform: scale(1.05);
 }
 
-/* Модальное окно для полного изображения */
 .image-modal {
     position: fixed;
     top: 0;
@@ -591,6 +775,7 @@ body.light-theme .btn-danger-outline:hover {
     justify-content: center;
     z-index: 10000;
     cursor: pointer;
+    animation: fadeIn 0.3s ease;
 }
 
 .image-modal img {
@@ -602,6 +787,74 @@ body.light-theme .btn-danger-outline:hover {
 
 body.light-theme .image-modal {
     background: rgba(255,255,255,0.95);
+}
+
+.message-meta {
+    font-size: 11px;
+    color: #888;
+    margin-top: 8px;
+    text-align: right;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 5px;
+}
+
+.msg-status {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 4px;
+}
+
+.msg-status svg {
+    width: 16px;
+    height: 16px;
+}
+
+.delete-msg {
+    cursor: pointer;
+    opacity: 0.5;
+    font-size: 12px;
+    transition: opacity 0.2s;
+}
+
+.delete-msg:hover {
+    opacity: 1;
+}
+
+/* === ИНДИКАТОР "ПЕЧАТАЕТ..." === */
+#typingIndicator {
+    padding: 6px 20px;
+    color: #888;
+    font-size: 13px;
+    font-style: italic;
+    background: #0a0a0a;
+    min-height: 28px;
+}
+
+body.light-theme #typingIndicator {
+    background: #e5ddd5;
+}
+
+.typing-dots {
+    display: inline-flex;
+    gap: 3px;
+}
+
+.typing-dots span {
+    width: 6px;
+    height: 6px;
+    background: #888;
+    border-radius: 50%;
+    animation: typingBounce 1.4s infinite;
+}
+
+.typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+.typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes typingBounce {
+    0%, 60%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-8px); }
 }
 
 /* === ОБЛАСТЬ ВВОДА === */
@@ -623,6 +876,13 @@ body.light-theme .image-modal {
     color: #fff;
     font-size: 15px;
     min-width: 0;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+#messageInput:focus {
+    border-color: #5c6bc0;
+    box-shadow: 0 0 10px rgba(92, 107, 192, 0.3);
+    outline: none;
 }
 
 #sendBtn {
@@ -635,10 +895,15 @@ body.light-theme .image-modal {
     font-size: 15px;
     font-weight: 500;
     white-space: nowrap;
+    transition: transform 0.1s, background 0.2s;
 }
 
 #sendBtn:hover {
     background: #7986cb;
+}
+
+#sendBtn:active {
+    transform: scale(0.95);
 }
 
 #attachBtn, #emojiBtn {
@@ -649,10 +914,12 @@ body.light-theme .image-modal {
     cursor: pointer;
     padding: 5px 10px;
     flex-shrink: 0;
+    transition: color 0.2s, transform 0.2s;
 }
 
 #attachBtn:hover, #emojiBtn:hover {
     color: #fff;
+    transform: scale(1.1);
 }
 
 /* === ЭМОДЗИ ПИКЕР === */
@@ -670,6 +937,7 @@ body.light-theme .image-modal {
     z-index: 1000;
     max-height: 250px;
     overflow-y: auto;
+    animation: fadeIn 0.2s ease;
 }
 
 .emoji-picker span {
@@ -677,14 +945,16 @@ body.light-theme .image-modal {
     font-size: 24px;
     padding: 5px;
     text-align: center;
+    transition: transform 0.2s, background 0.2s;
 }
 
 .emoji-picker span:hover {
     background: #2a2a2a;
     border-radius: 5px;
+    transform: scale(1.2);
 }
 
-/* === ПРАВАЯ ПАНЕЛЬ (КАБИНЕТ) === */
+/* === ПРАВАЯ ПАНЕЛЬ === */
 .right-panel {
     position: fixed;
     top: 60px;
@@ -720,6 +990,12 @@ body.light-theme .image-modal {
     font-size: 40px;
     cursor: pointer;
     overflow: hidden;
+    position: relative;
+    transition: transform 0.3s;
+}
+
+.profile-avatar:hover {
+    transform: scale(1.05);
 }
 
 .profile-avatar img {
@@ -737,6 +1013,7 @@ body.light-theme .image-modal {
     color: #888;
     cursor: pointer;
     font-size: 14px;
+    transition: color 0.2s;
 }
 
 .profile-id:hover {
@@ -801,10 +1078,15 @@ body.light-theme .image-modal {
     margin-top: 10px;
     width: 100%;
     font-size: 14px;
+    transition: background 0.2s, transform 0.1s;
 }
 
 .btn-primary:hover {
     background: #7986cb;
+}
+
+.btn-primary:active {
+    transform: scale(0.98);
 }
 
 .btn-danger {
@@ -817,6 +1099,7 @@ body.light-theme .image-modal {
     margin: 20px;
     width: calc(100% - 40px);
     font-size: 14px;
+    transition: background 0.2s;
 }
 
 .btn-danger:hover {
@@ -833,6 +1116,7 @@ body.light-theme .image-modal {
     margin: 0 20px 20px;
     width: calc(100% - 40px);
     font-size: 14px;
+    transition: all 0.2s;
 }
 
 .btn-danger-outline:hover {
@@ -840,9 +1124,376 @@ body.light-theme .image-modal {
     color: #fff;
 }
 
-#fontSizeValue {
+/* === МОДАЛКА ПРОФИЛЯ СОБЕСЕДНИКА === */
+.profile-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    animation: fadeIn 0.3s ease;
+}
+
+.profile-modal-content {
+    background: #1a1a1a;
+    border-radius: 15px;
+    padding: 30px;
+    max-width: 400px;
+    width: 90%;
+    text-align: center;
+    animation: slideInUp 0.4s ease;
+}
+
+body.light-theme .profile-modal-content {
+    background: #fff;
+}
+
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.profile-modal-avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: #5c6bc0;
+    margin: 0 auto 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    overflow: hidden;
+    position: relative;
+}
+
+.profile-modal-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.profile-modal-verified {
+    position: absolute;
+    bottom: -2px;
+    right: -2px;
+    width: 24px;
+    height: 24px;
+    background: #5c6bc0;
+    border: 3px solid #1a1a1a;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+body.light-theme .profile-modal-verified {
+    border-color: #fff;
+}
+
+.profile-modal-verified::after {
+    content: "✓";
+}
+
+.profile-modal-name {
+    font-size: 24px;
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.profile-modal-id {
     color: #888;
+    font-size: 14px;
+    margin-bottom: 15px;
+}
+
+.profile-modal-bio {
+    color: #aaa;
+    font-size: 14px;
+    margin-bottom: 20px;
+    font-style: italic;
+}
+
+body.light-theme .profile-modal-bio {
+    color: #666;
+}
+
+.profile-modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.profile-modal-actions button {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.2s;
+}
+
+.profile-modal-close {
+    background: #2a2a2a;
+    color: #fff;
+}
+
+.profile-modal-close:hover {
+    background: #3a3a3a;
+}
+
+body.light-theme .profile-modal-close {
+    background: #f0f2f5;
+    color: #1a1a1a;
+}
+
+/* === МОДАЛКА КАБИНЕТА === */
+.cabinet-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10001;
+    animation: fadeIn 0.3s ease;
+}
+
+.cabinet-modal-content {
+    background: #1a1a1a;
+    border-radius: 20px;
+    padding: 40px;
+    max-width: 500px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+    animation: slideInUp 0.4s ease;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+
+body.light-theme .cabinet-modal-content {
+    background: #fff;
+}
+
+.cabinet-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #333;
+}
+
+body.light-theme .cabinet-header {
+    border-bottom-color: #e0e0e0;
+}
+
+.cabinet-header h2 {
+    color: #5c6bc0;
+    font-size: 24px;
+}
+
+.cabinet-close {
+    background: none;
+    border: none;
+    color: #888;
+    font-size: 28px;
+    cursor: pointer;
+    padding: 5px;
+    transition: color 0.2s, transform 0.2s;
+}
+
+.cabinet-close:hover {
+    color: #ef5350;
+    transform: rotate(90deg);
+}
+
+.cabinet-profile {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.cabinet-avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: #5c6bc0;
+    margin: 0 auto 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    overflow: hidden;
+    position: relative;
+    border: 3px solid #5c6bc0;
+    transition: transform 0.3s;
+}
+
+.cabinet-avatar:hover {
+    transform: scale(1.05);
+}
+
+.cabinet-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.cabinet-name {
+    font-size: 26px;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.cabinet-id {
+    color: #888;
+    font-size: 14px;
+    cursor: pointer;
+    padding: 5px 10px;
+    border-radius: 5px;
+    transition: background 0.2s;
+}
+
+.cabinet-id:hover {
+    background: #2a2a2a;
+    color: #5c6bc0;
+}
+
+body.light-theme .cabinet-id:hover {
+    background: #f0f2f5;
+}
+
+.cabinet-bio {
+    color: #aaa;
+    font-style: italic;
+    margin-top: 10px;
+    font-size: 14px;
+}
+
+body.light-theme .cabinet-bio {
+    color: #666;
+}
+
+.cabinet-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.stat-card {
+    background: #2a2a2a;
+    padding: 15px;
+    border-radius: 12px;
+    text-align: center;
+    transition: transform 0.2s, background 0.2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    background: #3a3a3a;
+}
+
+body.light-theme .stat-card {
+    background: #f0f2f5;
+}
+
+body.light-theme .stat-card:hover {
+    background: #e8e8e8;
+}
+
+.stat-value {
+    font-size: 24px;
+    font-weight: bold;
+    color: #5c6bc0;
+}
+
+.stat-label {
     font-size: 12px;
+    color: #888;
+    margin-top: 5px;
+}
+
+.cabinet-actions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.cabinet-btn {
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.cabinet-btn-primary {
+    background: #5c6bc0;
+    color: #fff;
+}
+
+.cabinet-btn-primary:hover {
+    background: #7986cb;
+    transform: translateY(-2px);
+}
+
+.cabinet-btn-secondary {
+    background: #2a2a2a;
+    color: #fff;
+}
+
+body.light-theme .cabinet-btn-secondary {
+    background: #f0f2f5;
+    color: #1a1a1a;
+}
+
+.cabinet-btn-secondary:hover {
+    background: #3a3a3a;
+    transform: translateY(-2px);
+}
+
+body.light-theme .cabinet-btn-secondary:hover {
+    background: #e8e8e8;
+}
+
+.cabinet-btn-danger {
+    background: transparent;
+    color: #ef5350;
+    border: 1px solid #ef5350;
+}
+
+.cabinet-btn-danger:hover {
+    background: #ef5350;
+    color: #fff;
 }
 
 /* === BACKDROP === */
@@ -885,6 +1536,21 @@ body.light-theme .image-modal {
     transform: translateX(-50%) translateY(0);
 }
 
+/* === ДИАГНОСТИКА СПИСКА === */
+.list-error {
+    padding: 20px;
+    color: #ef5350;
+    font-size: 12px;
+    text-align: center;
+}
+
+.list-empty {
+    padding: 20px;
+    color: #555;
+    font-size: 12px;
+    text-align: center;
+}
+
 /* === СКРОЛЛБАР === */
 ::-webkit-scrollbar {
     width: 8px;
@@ -903,8 +1569,20 @@ body.light-theme .image-modal {
     background: #555;
 }
 
-/* === УБИРАЕМ NETLIFY BADGE === */
-div[style*="position: fixed"][style*="bottom"][style*="right"] {
+/* === ЯДЕРНОЕ УДАЛЕНИЕ БЕЙДЖА NETLIFY === */
+iframe {
+    display: none !important;
+    visibility: hidden !important;
+    width: 0 !important;
+    height: 0 !important;
+    position: absolute !important;
+    left: -9999px !important;
+    pointer-events: none !important;
+}
+
+div[style*="position: fixed"][style*="bottom"][style*="right"],
+div[style*="z-index"][style*="bottom"][style*="right"],
+a[href*="netlify"] {
     display: none !important;
 }
 
@@ -988,10 +1666,14 @@ div[style*="position: fixed"][style*="bottom"][style*="right"] {
         font-size: 22px;
     }
 
-    .user-avatar-small {
-        width: 45px;
-        height: 45px;
+    .contact-avatar {
+        width: 42px;
+        height: 42px;
         font-size: 16px;
+    }
+
+    .contact-name {
+        font-size: 14px;
     }
 
     .auth-container {
@@ -1087,18 +1769,87 @@ div[style*="position: fixed"][style*="bottom"][style*="right"] {
         grid-template-columns: repeat(10, 1fr);
     }
 }
-/* Убираем бейдж Netlify */
-div[style*="position: fixed"][style*="bottom"][style*="right"][style*="z-index"] {
-    display: none !important;
+/* === МОДАЛКА ПЕРЕИМЕНОВАНИЯ === */
+.rename-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10002;
+    animation: fadeIn 0.2s ease;
 }
 
-iframe[src*="netlify"] {
-    display: none !important;
+.rename-modal-content {
+    background: #1a1a1a;
+    border-radius: 15px;
+    padding: 30px;
+    max-width: 400px;
+    width: 90%;
+    animation: slideInUp 0.3s ease;
 }
 
-#netlify-badge,
-.netlify-badge,
-[class*="netlify"],
-[id*="netlify"] {
-    display: none !important;
+body.light-theme .rename-modal-content {
+    background: #fff;
+}
+
+.rename-modal-content h3 {
+    margin-bottom: 20px;
+    color: #5c6bc0;
+    font-size: 20px;
+}
+
+.rename-modal-content input {
+    width: 100%;
+    padding: 12px;
+    background: #2a2a2a;
+    border: 1px solid #444;
+    border-radius: 8px;
+    color: #fff;
+    font-size: 16px;
+    margin-bottom: 20px;
+    transition: border-color 0.2s;
+}
+
+.rename-modal-content input:focus {
+    outline: none;
+    border-color: #5c6bc0;
+}
+
+.rename-modal-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.rename-modal-buttons button {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.rename-cancel {
+    background: #2a2a2a;
+    color: #fff;
+}
+
+.rename-cancel:hover {
+    background: #3a3a3a;
+}
+
+.rename-save {
+    background: #5c6bc0;
+    color: #fff;
+}
+
+.rename-save:hover {
+    background: #7986cb;
 }

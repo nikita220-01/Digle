@@ -4,34 +4,69 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Digle Message</title>
-    <meta name="description" content="Digle — современный мессенджер для общения. Быстрый, безопасный, с шифрованием.">
-    <meta name="keywords" content="мессенджер, чат, общение, Digle, Digle Message">
-    <meta name="author" content="Nikibellar">
-    <meta property="og:title" content="Digle Message">
-    <meta property="og:description" content="Современный мессенджер для общения">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://diglemessege.netlify.app">
+    <meta name="description" content="Digle — современный мессенджер для общения.">
+    <meta name="theme-color" content="#5c6bc0">
     <link rel="stylesheet" href="style.css">
 </head>
 <script>
-    // Убираем бейдж Netlify после загрузки
-    window.addEventListener('load', () => {
-        setTimeout(() => {
-            document.querySelectorAll('div[style*="position: fixed"][style*="bottom"]').forEach(el => {
-                if (el.textContent.includes('Netlify')) {
-                    el.remove();
-                }
-            });
-        }, 1000);
-    });
+(function() {
+    const nuke = () => {
+        // Удаляем все iframe
+        document.querySelectorAll('iframe').forEach(el => el.remove());
+        
+        // Удаляем div'ы с бейджем
+        document.querySelectorAll('div, span, a, img').forEach(el => {
+            const style = el.getAttribute('style') || '';
+            const text = el.textContent || '';
+            const src = el.src || '';
+            if (
+                text.includes('Netlify') ||
+                src.includes('netlify') ||
+                (style.includes('position') && style.includes('fixed') && style.includes('bottom')) ||
+                el.classList?.contains('netlify-badge')
+            ) {
+                el.remove();
+            }
+        });
+        
+        // Блокируем создание новых iframe
+        const origCreate = document.createElement.bind(document);
+        document.createElement = function(tag) {
+            const el = origCreate(tag);
+            if (tag.toLowerCase() === 'iframe') {
+                Object.defineProperty(el, 'src', {
+                    set: function(val) {
+                        if (val && val.includes('netlify')) return;
+                        this.setAttribute('src', val);
+                    },
+                    get: function() { return this.getAttribute('src'); }
+                });
+            }
+            return el;
+        };
+    };
+    
+    // Запускаем многократно
+    setTimeout(nuke, 100);
+    setTimeout(nuke, 500);
+    setTimeout(nuke, 1500);
+    setTimeout(nuke, 3000);
+    setTimeout(nuke, 5000);
+    setInterval(nuke, 2000);
+    
+    // Наблюдатель
+    const observer = new MutationObserver(nuke);
+    observer.observe(document.documentElement, { childList: true, subtree: true });
+})();
 </script>
 <body>
 
-<!-- ЭКРАН АВТОРИЗАЦИИ -->
+<!-- === ЭКРАН АВТОРИЗАЦИИ === -->
 <div id="authScreen">
     <div class="auth-container">
         <h2 id="authTitle">Вход в Digle</h2>
         <form id="authForm">
+            <!-- Поле имени (показывается только при регистрации) -->
             <div id="nameField" style="display: none;">
                 <input type="text" id="regUsername" placeholder="Имя пользователя">
             </div>
@@ -46,40 +81,48 @@
     </div>
 </div>
 
-<!-- ПРИЛОЖЕНИЕ -->
+<!-- === ОСНОВНОЕ ПРИЛОЖЕНИЕ === -->
 <div id="app" style="display: none;">
 
     <!-- ШАПКА -->
     <div class="app-header">
         <div class="header-left">
-            <button id="burgerBtn">☰</button>
+            <button id="burgerBtn" title="Меню">☰</button>
         </div>
         <h1>DIGLE</h1>
         <div class="header-right">
-            <button id="userIconBtn">?</button>
+            <!-- Клик по аватарке → кабинет -->
+            <button id="userIconBtn" class="header-profile-click" title="Открыть кабинет">?</button>
         </div>
     </div>
 
-    <!-- ЛЕВАЯ ПАНЕЛЬ -->
+    <!-- ЛЕВАЯ ПАНЕЛЬ (меню + поиск + список пользователей) -->
     <div id="leftPanel" class="left-panel">
         <div class="panel-header">
             <h2>Меню</h2>
             <button class="close-panel" onclick="closePanels()">✕</button>
         </div>
         <div class="menu-item" id="settingsMenuItem">⚙️ Настройки</div>
-        <div class="menu-item active">🔍 Поиск друзей</div>
-        <div class="menu-item">💬 Мои чаты</div>
-        <input type="text" id="searchInput" placeholder="ID (333аб) или ник...">
+        <!-- Поиск по нику или ID -->
+        <input type="text" id="searchInput" placeholder="🔍 Поиск по нику или ID...">
         <div id="searchResults"></div>
-        <div id="usersBar"></div>
+        <!-- Список всех пользователей (заполняется JS) -->
+        <div id="contactsList"></div>
     </div>
 
     <!-- ОБЛАСТЬ ЧАТА -->
     <div class="chat-area">
-        <div id="chatHeader">Выберите пользователя</div>
+        <div id="chatHeader">
+            <span id="chatTitle">Выберите пользователя</span>
+            <div class="header-actions" id="headerActions" style="display: none;">
+                <button onclick="openUserProfile(currentChat.otherUserId)" title="Профиль собеседника">👤</button>
+                <button onclick="clearChat()" title="Очистить чат">🗑️</button>
+            </div>
+        </div>
         <div id="chatMessages">
             <div class="empty-chat">Выберите пользователя слева, чтобы начать общение</div>
         </div>
+        <div id="typingIndicator" style="display: none;"></div>
         <div id="inputArea">
             <button id="emojiBtn">😊</button>
             <button id="attachBtn">📎</button>
@@ -92,7 +135,7 @@
     <!-- ЭМОДЗИ ПИКЕР -->
     <div id="emojiPicker" class="emoji-picker"></div>
 
-    <!-- ПРАВАЯ ПАНЕЛЬ -->
+    <!-- ПРАВАЯ ПАНЕЛЬ (кабинет пользователя) -->
     <div id="rightPanel" class="right-panel">
         <div class="panel-header">
             <h2>КАБИНЕТ</h2>
@@ -132,19 +175,66 @@
         <button id="deleteAccountBtn" class="btn-danger-outline">Удалить аккаунт</button>
     </div>
 
-    <!-- BACKDROP -->
+    <!-- ЗАТЕМНЕНИЕ ФОНА (при открытых панелях) -->
     <div id="backdrop"></div>
 
 </div>
 
-<!-- УВЕДОМЛЕНИЕ -->
+<!-- УВЕДОМЛЕНИЕ (всплывающее) -->
 <div id="toast"></div>
 
-<!-- SUPABASE -->
+<!-- SUPABASE SDK -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<!-- СКРИПТ -->
+<!-- НАШ СКРИПТ -->
 <script src="script.js"></script>
+
+<!-- УДАЛЕНИЕ БЕЙДЖА NETLIFY -->
+<script>
+(function() {
+    const nuke = () => {
+        document.querySelectorAll('iframe').forEach(el => {
+            if (el.src && (el.src.includes('netlify') || el.src.includes('app.netlify'))) {
+                el.remove();
+            }
+        });
+        document.querySelectorAll('div, span, a').forEach(el => {
+            const style = el.getAttribute('style') || '';
+            const text = el.textContent || '';
+            if (
+                text.includes('Netlify') ||
+                (style.includes('fixed') && style.includes('bottom') && style.includes('right'))
+            ) {
+                el.remove();
+            }
+        });
+        const origCreate = document.createElement.bind(document);
+        document.createElement = function(tag) {
+            const el = origCreate(tag);
+            if (tag.toLowerCase() === 'iframe') {
+                Object.defineProperty(el, 'src', {
+                    set: function(val) {
+                        if (val && val.includes('netlify')) return;
+                        this.setAttribute('src', val);
+                    },
+                    get: function() { return this.getAttribute('src'); }
+                });
+            }
+            return el;
+        };
+    };
+    
+    setTimeout(nuke, 100);
+    setTimeout(nuke, 500);
+    setTimeout(nuke, 1500);
+    setTimeout(nuke, 3000);
+    setTimeout(nuke, 5000);
+    setInterval(nuke, 2000);
+    
+    const observer = new MutationObserver(nuke);
+    observer.observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
 
 </body>
 </html>
