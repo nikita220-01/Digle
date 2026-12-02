@@ -8,65 +8,55 @@
     <meta name="theme-color" content="#5c6bc0">
     <link rel="stylesheet" href="style.css">
 </head>
-<script>
-(function() {
-    const nuke = () => {
-        // Удаляем все iframe
-        document.querySelectorAll('iframe').forEach(el => el.remove());
-        
-        // Удаляем div'ы с бейджем
-        document.querySelectorAll('div, span, a, img').forEach(el => {
-            const style = el.getAttribute('style') || '';
-            const text = el.textContent || '';
-            const src = el.src || '';
-            if (
-                text.includes('Netlify') ||
-                src.includes('netlify') ||
-                (style.includes('position') && style.includes('fixed') && style.includes('bottom')) ||
-                el.classList?.contains('netlify-badge')
-            ) {
-                el.remove();
-            }
-        });
-        
-        // Блокируем создание новых iframe
-        const origCreate = document.createElement.bind(document);
-        document.createElement = function(tag) {
-            const el = origCreate(tag);
-            if (tag.toLowerCase() === 'iframe') {
-                Object.defineProperty(el, 'src', {
-                    set: function(val) {
-                        if (val && val.includes('netlify')) return;
-                        this.setAttribute('src', val);
-                    },
-                    get: function() { return this.getAttribute('src'); }
-                });
-            }
-            return el;
-        };
-    };
-    
-    // Запускаем многократно
-    setTimeout(nuke, 100);
-    setTimeout(nuke, 500);
-    setTimeout(nuke, 1500);
-    setTimeout(nuke, 3000);
-    setTimeout(nuke, 5000);
-    setInterval(nuke, 2000);
-    
-    // Наблюдатель
-    const observer = new MutationObserver(nuke);
-    observer.observe(document.documentElement, { childList: true, subtree: true });
-})();
-</script>
 <body>
 
-<!-- === ЭКРАН АВТОРИЗАЦИИ === -->
-<div id="authScreen">
+<!-- === LANDING PAGE (приветственная страница) === -->
+<div id="landingPage">
+    <div class="landing-container">
+        <!-- Логотип -->
+        <div class="landing-logo">
+            <div class="logo-icon">💬</div>
+            <h1>DIGLE</h1>
+            <p class="logo-subtitle">Общайся без границ</p>
+        </div>
+
+        <!-- Описание -->
+        <div class="landing-features">
+            <div class="feature">
+                <span class="feature-icon">⚡</span>
+                <span>Мгновенные сообщения</span>
+            </div>
+            <div class="feature">
+                <span class="feature-icon">🔒</span>
+                <span>Безопасное общение</span>
+            </div>
+            <div class="feature">
+                <span class="feature-icon">🌍</span>
+                <span>Доступно везде</span>
+            </div>
+        </div>
+
+        <!-- Кнопки -->
+        <div class="landing-buttons">
+            <button id="showLoginBtn" class="btn-landing-primary">Войти</button>
+            <button id="showRegisterBtn" class="btn-landing-secondary">Зарегистрироваться</button>
+        </div>
+
+        <!-- Футер -->
+        <div class="landing-footer">
+            <p>© 2026 Digle. Все права защищены.</p>
+        </div>
+    </div>
+</div>
+
+<!-- === ЭКРАН АВТОРИЗАЦИИ (скрыт по умолчанию) === -->
+<div id="authScreen" style="display: none;">
     <div class="auth-container">
+        <!-- Кнопка назад -->
+        <button id="backToLanding" class="btn-back">← Назад</button>
+
         <h2 id="authTitle">Вход в Digle</h2>
         <form id="authForm">
-            <!-- Поле имени (показывается только при регистрации) -->
             <div id="nameField" style="display: none;">
                 <input type="text" id="regUsername" placeholder="Имя пользователя">
             </div>
@@ -81,7 +71,7 @@
     </div>
 </div>
 
-<!-- === ОСНОВНОЕ ПРИЛОЖЕНИЕ === -->
+<!-- === ОСНОВНОЕ ПРИЛОЖЕНИЕ (скрыто) === -->
 <div id="app" style="display: none;">
 
     <!-- ШАПКА -->
@@ -91,22 +81,19 @@
         </div>
         <h1>DIGLE</h1>
         <div class="header-right">
-            <!-- Клик по аватарке → кабинет -->
             <button id="userIconBtn" class="header-profile-click" title="Открыть кабинет">?</button>
         </div>
     </div>
 
-    <!-- ЛЕВАЯ ПАНЕЛЬ (меню + поиск + список пользователей) -->
+    <!-- ЛЕВАЯ ПАНЕЛЬ -->
     <div id="leftPanel" class="left-panel">
         <div class="panel-header">
             <h2>Меню</h2>
             <button class="close-panel" onclick="closePanels()">✕</button>
         </div>
         <div class="menu-item" id="settingsMenuItem">⚙️ Настройки</div>
-        <!-- Поиск по нику или ID -->
         <input type="text" id="searchInput" placeholder="🔍 Поиск по нику или ID...">
         <div id="searchResults"></div>
-        <!-- Список всех пользователей (заполняется JS) -->
         <div id="contactsList"></div>
     </div>
 
@@ -135,7 +122,7 @@
     <!-- ЭМОДЗИ ПИКЕР -->
     <div id="emojiPicker" class="emoji-picker"></div>
 
-    <!-- ПРАВАЯ ПАНЕЛЬ (кабинет пользователя) -->
+    <!-- ПРАВАЯ ПАНЕЛЬ (КАБИНЕТ) -->
     <div id="rightPanel" class="right-panel">
         <div class="panel-header">
             <h2>КАБИНЕТ</h2>
@@ -175,12 +162,12 @@
         <button id="deleteAccountBtn" class="btn-danger-outline">Удалить аккаунт</button>
     </div>
 
-    <!-- ЗАТЕМНЕНИЕ ФОНА (при открытых панелях) -->
+    <!-- BACKDROP -->
     <div id="backdrop"></div>
 
 </div>
 
-<!-- УВЕДОМЛЕНИЕ (всплывающее) -->
+<!-- УВЕДОМЛЕНИЕ -->
 <div id="toast"></div>
 
 <!-- SUPABASE SDK -->
@@ -193,17 +180,16 @@
 <script>
 (function() {
     const nuke = () => {
-        document.querySelectorAll('iframe').forEach(el => {
-            if (el.src && (el.src.includes('netlify') || el.src.includes('app.netlify'))) {
-                el.remove();
-            }
-        });
-        document.querySelectorAll('div, span, a').forEach(el => {
+        document.querySelectorAll('iframe').forEach(el => el.remove());
+        document.querySelectorAll('div, span, a, img').forEach(el => {
             const style = el.getAttribute('style') || '';
             const text = el.textContent || '';
+            const src = el.src || '';
             if (
                 text.includes('Netlify') ||
-                (style.includes('fixed') && style.includes('bottom') && style.includes('right'))
+                src.includes('netlify') ||
+                (style.includes('position') && style.includes('fixed') && style.includes('bottom')) ||
+                el.classList?.contains('netlify-badge')
             ) {
                 el.remove();
             }

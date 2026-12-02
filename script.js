@@ -11,6 +11,57 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
         storageKey: 'digle-auth'     // Ключ в localStorage
     }
 });
+// === LANDING PAGE ===
+const landingPage = document.getElementById('landingPage');
+const showLoginBtn = document.getElementById('showLoginBtn');
+const showRegisterBtn = document.getElementById('showRegisterBtn');
+const backToLanding = document.getElementById('backToLanding');
+
+// Показать форму входа
+showLoginBtn.addEventListener('click', () => {
+    landingPage.style.display = 'none';
+    authScreen.style.display = 'flex';
+    authTitle.textContent = 'Вход в Digle';
+    nameField.style.display = 'none';
+    authBtn.textContent = 'Войти';
+    switchText.textContent = 'Нет аккаунта?';
+    switchLink.textContent = 'Зарегистрироваться';
+});
+
+// Показать форму регистрации
+showRegisterBtn.addEventListener('click', () => {
+    landingPage.style.display = 'none';
+    authScreen.style.display = 'flex';
+    authTitle.textContent = 'Создать аккаунт';
+    nameField.style.display = 'block';
+    authBtn.textContent = 'Зарегистрироваться';
+    switchText.textContent = 'Уже есть аккаунт?';
+    switchLink.textContent = 'Войти';
+});
+
+// Вернуться на landing
+backToLanding.addEventListener('click', () => {
+    authScreen.style.display = 'none';
+    landingPage.style.display = 'flex';
+});
+
+// Проверка сессии при загрузке
+db.auth.getSession().then(({ data: { session } }) => {
+    if (session) {
+        // Пользователь уже авторизован — сразу показываем приложение
+        landingPage.style.display = 'none';
+        authScreen.style.display = 'none';
+        app.style.display = 'flex';
+        currentUser = session.user;
+        isAppInitialized = true;
+        
+        loadProfile().then(() => {
+            loadSettings();
+            loadAllUsers();
+            setupPresence();
+        });
+    }
+});
 
 // === ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ===
 let currentUser = null;

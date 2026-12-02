@@ -1853,3 +1853,174 @@ body.light-theme .rename-modal-content {
 .rename-save:hover {
     background: #7986cb;
 }
+/* === LANDING PAGE === */
+#landingPage {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+    padding: 20px;
+}
+
+.landing-container {
+    max-width: 500px;
+    width: 100%;
+    text-align: center;
+    animation: fadeInUp 0.8s ease;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.landing-logo {
+    margin-bottom: 40px;
+}
+
+.logo-icon {
+    font-size: 80px;
+    margin-bottom: 20px;
+    animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+.landing-logo h1 {
+    font-size: 48px;
+    color: #5c6bc0;
+    letter-spacing: 5px;
+    margin-bottom: 10px;
+}
+
+.logo-subtitle {
+    font-size: 18px;
+    color: #888;
+    font-style: italic;
+}
+
+.landing-features {
+    margin-bottom: 40px;
+}
+
+.feature {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 15px;
+    margin-bottom: 10px;
+    background: rgba(92, 107, 192, 0.1);
+    border-radius: 12px;
+    border: 1px solid rgba(92, 107, 192, 0.2);
+    transition: transform 0.2s, background 0.2s;
+}
+
+.feature:hover {
+    transform: translateX(5px);
+    background: rgba(92, 107, 192, 0.15);
+}
+
+.feature-icon {
+    font-size: 24px;
+}
+
+.feature span:last-child {
+    color: #fff;
+    font-size: 16px;
+}
+
+.landing-buttons {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.btn-landing-primary,
+.btn-landing-secondary {
+    flex: 1;
+    padding: 15px;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.btn-landing-primary {
+    background: #5c6bc0;
+    color: #fff;
+}
+
+.btn-landing-primary:hover {
+    background: #7986cb;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(92, 107, 192, 0.4);
+}
+
+.btn-landing-secondary {
+    background: transparent;
+    color: #5c6bc0;
+    border: 2px solid #5c6bc0;
+}
+
+.btn-landing-secondary:hover {
+    background: #5c6bc0;
+    color: #fff;
+    transform: translateY(-2px);
+}
+
+.landing-footer {
+    color: #666;
+    font-size: 12px;
+}
+
+/* === КНОПКА НАЗАД === */
+.btn-back {
+    background: none;
+    border: none;
+    color: #5c6bc0;
+    font-size: 14px;
+    cursor: pointer;
+    padding: 8px 12px;
+    margin-bottom: 20px;
+    transition: color 0.2s;
+}
+
+.btn-back:hover {
+    color: #7986cb;
+}
+
+/* === АДАПТАЦИЯ LANDING === */
+@media (max-width: 480px) {
+    .landing-logo h1 {
+        font-size: 36px;
+    }
+
+    .logo-icon {
+        font-size: 60px;
+    }
+
+    .landing-buttons {
+        flex-direction: column;
+    }
+
+    .feature {
+        padding: 12px;
+    }
+}
